@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9-C Yazılı Kampı & Yapay Zeka Koçu</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://googleapis.com" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-overlay"></div>
+
+    <header class="top-bar">
+        <div class="logo-area">
+            <span class="bounce-icon">🚀</span>
+            <div>
+                <h1>9-C Yazılı Kampı</h1>
+                <p>Ömer Furkan Ayata | MEB 1. Dönem 2. Yazılı Asistanı</p>
+            </div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-pill">⭐ Puan: <span id="xp-score">0</span> XP</div>
+            <div class="stat-pill">✍️ Çözülen: <span id="solved-count">0</span> Soru</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Yapay Zeka Koç & Canlı Geri Sayım Paneli -->
+        <section class="ai-coach-panel">
+            <div class="coach-left">
+                <div class="ai-avatar">🤖</div>
+                <div>
+                    <span class="ai-badge">YAPAY ZEKA SINAV KOÇUN</span>
+                    <h2 id="ai-coach-message">En yakın sınavın yükleniyor...</h2>
+                    <p id="ai-coach-sub">Sınav takvimine göre senin için en kritik dersi öne çıkardım!</p>
+                </div>
+            </div>
+            <div class="countdown-box">
+                <div class="cd-title" id="next-exam-name">SIRADAKİ SINAV</div>
+                <div class="cd-timer" id="live-countdown">00g 00s 00d 00sn</div>
+                <button class="action-btn urgent-btn" id="jump-next-exam-btn">⚡ Hemen Bu Dersi Çöz</button>
+            </div>
+        </section>
+
+        <!-- Ders Seçim Ekranı -->
+        <section id="home-screen">
+            <h3 class="section-title">📅 9-C Yazılı Takvimi ve Canlı Sayaçlar</h3>
+            <div class="schedule-strip" id="schedule-strip"></div>
+
+            <h3 class="section-title">📚 Dersini Seç ve Yazılıya Hazırlan</h3>
+            <div class="subjects-grid" id="subjects-grid"></div>
+        </section>
+
+        <!-- Çalışma Ekranı -->
+        <section id="study-screen" class="hidden">
+            <button class="back-btn" onclick="goHome()">⬅ Tüm Derslere ve Takvime Dön</button>
+            
+            <div class="subject-header">
+                <span class="big-emoji" id="active-emoji">📐</span>
+                <div style="flex:1;">
+                    <h2 id="active-title">Matematik</h2>
+                    <p id="active-desc">Ayrıntılı Konu Anlatımı ve Şıksız Yazılı Soruları</p>
+                </div>
+                <div class="exam-date-badge" id="active-exam-badge">📅 06 Ocak Çarşamba - 2. Ders</div>
+            </div>
+
+            <div class="mode-tabs">
+                <button class="tab-btn active" onclick="switchMode('notes')">📖 Ayrıntılı Konu Anlatımı</button>
+                <button class="tab-btn" onclick="switchMode('quiz')">✍️ Klasik Yazılı Soruları (Şıksız)</button>
+                <button class="tab-btn" onclick="switchMode('flashcard')">🃏 Kavram Kartları</button>
+            </div>
+
+            <div id="notes-view" class="tab-content"></div>
+
+            <div id="quiz-view" class="tab-content hidden">
+                <div class="quiz-box" id="quiz-box"></div>
+            </div>
+
+            <div id="flashcard-view" class="tab-content hidden">
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard" onclick="flipCard()">
+                        <div class="card-front" id="card-front">Soru</div>
+                        <div class="card-back" id="card-back">Cevap</div>
+                    </div>
+                    <p class="hint-text">Kartı çevirmek için üzerine tıkla 👆</p>
+                    <div class="card-controls">
+                        <button class="action-btn" onclick="prevCard()">⬅ Önceki</button>
+                        <span id="card-counter">1 / 3</span>
+                        <button class="action-btn" onclick="nextCard()">Sonraki ➡</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Yandan Açılan Gerçek Gemini AI Soru-Cevap Penceresi -->
+    <button class="chat-toggle-btn" onclick="toggleChat()">🤖 Gemini AI'ya Sor</button>
+
+    <div class="ai-drawer hidden" id="ai-drawer">
+                <div class="drawer-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:1.5rem;">✨</span>
+                <div>
+                    <strong>Gemini AI Ders Koçu</strong>
+                    <div style="font-size:0.75rem; color:#a5b4fc;">Canlı Site & Sınav Asistanı</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button class="close-chat" title="Pencereyi Büyüt / Küçült" onclick="toggleMaximizeChat()">⛶</button>
+                <button class="close-chat" title="API Anahtarını Değiştir" onclick="toggleApiBox()">🔑</button>
+                <button class="close-chat" title="Kapat" onclick="toggleChat()">✖</button>
+            </div>
+        </div>
+
+
+        <!-- API Anahtarı Kayıt Alanı -->
+        <div id="api-key-panel" style="background:#eef2ff; padding:10px; border-bottom:1px solid #c7d2fe; font-size:0.85rem;">
+            <p style="margin-bottom:6px; color:#1e1b4b; font-weight:700;">🔑 Google AI Studio API Anahtarını Gir (1 kere kaydedilir):</p>
+            <div style="display:flex; gap:5px;">
+                <input type="password" id="gemini-api-input" placeholder="AIzaSy..." style="flex:1; padding:6px; border:1px solid #94a3b8; border-radius:6px;">
+                <button onclick="saveApiKey()" style="background:#10b981; color:white; border:none; padding:6px 10px; border-radius:6px; font-weight:700; cursor:pointer;">Kaydet</button>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="bot-msg">Selam Ömer Furkan! 👋 Ben gerçek Gemini AI asistanınım. Üstteki 🔑 kısmına Google AI Studio anahtarını bir kez kaydet; sonra bana istediğin dersi sor, yeni açık uçlu yazılı sorusu iste veya anlamadığın bir soruyu çözdür!</div>
+        </div>
+
+        <div class="quick-prompts">
+            <button onclick="askQuick('Bana 9. sınıf Matematik üslü sayılardan 1 tane şıksız yazılı sorusu sor.')">📐 Matematik Sorusu Sor</button>
+            <button onclick="askQuick('Bana Fizik 1. senaryodan 1 tane klasik yazılı sorusu sor.')">🚀 Fizik Sorusu Sor</button>
+            <button onclick="askQuick('Temel Elektrik Ohm kanunundan 1 soru sor.')">⚡ Elektrik Sorusu Sor</button>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="İstediğin soruyu veya komutu yaz..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button id="send-chat-btn" onclick="sendChat()">Gönder</button>
+        </div>
+    </div>
+
+
+    <footer>
+        <p>9-C Özel Yazılı Hazırlık Portalı | Sakarya Altın Küre Teknokent</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
